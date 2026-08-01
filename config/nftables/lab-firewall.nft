@@ -18,7 +18,7 @@ table inet lab_filter {
 
         iifname $LAN_IF ip saddr $LAB_NET tcp dport 22 accept
         iifname $LAN_IF ip saddr $LAB_NET tcp dport $PROXY_PORT accept
-        counter log prefix "lab-input-drop " level warning drop
+        counter log prefix "lab-input-drop " level warn drop
     }
 
     chain forward {
@@ -27,7 +27,7 @@ table inet lab_filter {
         ct state invalid drop
         ct state established,related accept
         iifname $LAN_IF oifname $WAN_IF ip saddr $LAB_NET accept
-        counter log prefix "lab-forward-drop " level warning drop
+        counter log prefix "lab-forward-drop " level warn drop
     }
 
     chain output {
