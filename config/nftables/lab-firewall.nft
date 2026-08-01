@@ -1,0 +1,43 @@
+#!/usr/sbin/nft -f
+
+define WAN_IF = "eth0"
+define LAN_IF = "eth1"
+define LAB_NET = 10.77.0.0/24
+define PROXY_HOST = 10.77.0.10
+define PROXY_PORT = 3128
+
+table inet lab_filter {
+    chain input {
+        type filter hook input priority filter; policy drop;
+
+        iifname "lo" accept
+        ct state invalid drop
+        ct state established,related accept
+        ip protocol icmp icmp type { destination-unreachable, time-exceeded, parameter-problem } accept
+        ip6 nexthdr ipv6-icmp accept
+
+        iifname $LAN_IF ip saddr $LAB_NET tcp dport 22 accept
+        iifname $LAN_IF ip saddr $LAB_NET tcp dport $PROXY_PORT accept
+        counter log prefix "lab-input-drop " level warning drop
+    }
+
+    chain forward {
+        type filter hook forward priority filter; policy drop;
+
+        ct state invalid drop
+        ct state established,related accept
+        iifname $LAN_IF oifname $WAN_IF ip saddr $LAB_NET accept
+        counter log prefix "lab-forward-drop " level warning drop
+    }
+
+    chain output {
+        type filter hook output priority filter; policy accept;
+    }
+}
+
+table ip lab_nat {
+    chain postrouting {
+        type nat hook postrouting priority srcnat; policy accept;
+        oifname $WAN_IF ip saddr $LAB_NET masquerade
+    }
+}

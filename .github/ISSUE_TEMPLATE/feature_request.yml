@@ -1,0 +1,23 @@
+name: Feature request
+description: Propose a useful, testable improvement to the lab.
+title: "[Feature]: "
+labels: ["enhancement", "triage"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or learning objective
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+    validations:
+      required: true
+  - type: textarea
+    id: validation
+    attributes:
+      label: How should it be tested?
+    validations:
+      required: true

@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run repository safety tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Install configuration validators
+        run: sudo apt-get update && sudo apt-get install --yes nftables shellcheck squid
+
+      - name: Check shell scripts
+        run: |
+          shellcheck scripts/*.sh
+          for file in scripts/*.sh; do bash -n "$file"; done
+
+      - name: Check nftables syntax
+        run: sudo nft --check --file config/nftables/lab-firewall.nft
+
+      - name: Check Squid configuration
+        run: sudo squid -k parse -f "$PWD/config/squid/squid.conf"
+
+      - name: Check Docker Compose model
+        run: docker compose config --quiet

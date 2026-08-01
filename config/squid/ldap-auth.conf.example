@@ -1,0 +1,9 @@
+# Optional include for a disposable Samba/LDAP lab.
+# The bind password is read from a runtime secret file and is never committed.
+
+auth_param basic program /usr/lib/squid/basic_ldap_auth -b "OU=People,DC=lab,DC=example,DC=test" -D "CN=proxy-bind,OU=Service Accounts,DC=lab,DC=example,DC=test" -W /run/secrets/ldap_bind_password -f "sAMAccountName=%s" -H ldap://ldap.lab.example.test
+auth_param basic realm Linux Network Security Lab
+auth_param basic credentialsttl 5 minutes
+
+acl authenticated proxy_auth REQUIRED
+http_access allow authenticated labnet

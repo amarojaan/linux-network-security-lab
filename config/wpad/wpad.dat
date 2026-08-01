@@ -1,0 +1,7 @@
+function FindProxyForURL(url, host) {
+    if (isPlainHostName(host) || dnsDomainIs(host, ".lab.example.test")) {
+        return "DIRECT";
+    }
+
+    return "PROXY proxy.lab.example.test:3128; DIRECT";
+}

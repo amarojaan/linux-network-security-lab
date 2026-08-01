@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If this laboratory supports your teaching or research, please cite it using this metadata."
+title: "Linux Network Security Lab"
+type: software
+authors:
+  - family-names: "de Araújo Neto"
+    given-names: "José Amaro"
+license: Apache-2.0
+repository-code: "https://github.com/amarojaan/linux-network-security-lab"
